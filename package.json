@@ -1,0 +1,20 @@
+{
+  "name": "study-ledger-sql",
+  "version": "1.0.0",
+  "description": "A lightweight full-stack Study & Assignment Tracker built with Node.js, built-in SQLite (SQL), HTML, CSS, and Vanilla JavaScript.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "sqlite",
+    "sql",
+    "javascript",
+    "html",
+    "css"
+  ],
+  "license": "MIT"
+}
