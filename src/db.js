@@ -123,7 +123,7 @@ export function deleteTask(db, id) {
 }
 
 export function getStats(db) {
-  return db
+  const row = db
     .prepare(`
       SELECT
         COUNT(*) AS total,
@@ -132,4 +132,5 @@ export function getStats(db) {
       FROM tasks
     `)
     .get();
+  return { ...row };
 }
