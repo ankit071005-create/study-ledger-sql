@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Ledger SQL</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>Study Ledger SQL</h1>
+          <p class="subtitle">Node.js + SQLite Assignment &amp; Course Tracker</p>
+        </div>
+        <div class="stats-bar" id="statsBar">
+          <span class="stat-pill">Total: <strong id="statTotal">0</strong></span>
+          <span class="stat-pill open">Pending: <strong id="statPending">0</strong></span>
+          <span class="stat-pill done">Done: <strong id="statDone">0</strong></span>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Add Assignment / Study Task</h2>
+        <form id="taskForm" class="task-form">
+          <select id="courseSelect" required aria-label="Course"></select>
+          <input id="titleInput" type="text" placeholder="Assignment or topic..." required />
+          <input id="dueInput" type="date" aria-label="Due date" />
+          <select id="prioritySelect" aria-label="Priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+          <button type="submit" class="btn primary">Add Task</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="list-header">
+          <h2>Saved SQL Tasks</h2>
+          <div class="filters">
+            <select id="filterCourse" aria-label="Filter by course">
+              <option value="">All Courses</option>
+            </select>
+            <select id="filterStatus" aria-label="Filter by status">
+              <option value="all">All Status</option>
+              <option value="open">Pending</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+        </div>
+        <ul id="taskList" class="task-list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
