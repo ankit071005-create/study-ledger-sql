@@ -6,8 +6,10 @@ import {
   addCourse,
   addTask,
   createDatabase,
+  deleteCourse,
   deleteTask,
   getStats,
+  getStatsByCourse,
   listCourses,
   listTasks,
   toggleTask,
@@ -90,6 +92,16 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/stats' && req.method === 'GET') {
       return sendJson(res, 200, getStats(db));
+    }
+
+    if (pathname === '/api/stats/courses' && req.method === 'GET') {
+      return sendJson(res, 200, getStatsByCourse(db));
+    }
+
+    const deleteCourseMatch = pathname.match(/^\/api\/courses\/(\d+)$/);
+    if (deleteCourseMatch && req.method === 'DELETE') {
+      const ok = deleteCourse(db, deleteCourseMatch[1]);
+      return ok ? sendJson(res, 200, { deleted: true }) : sendJson(res, 404, { error: 'Course not found' });
     }
 
     // Serve static frontend files
