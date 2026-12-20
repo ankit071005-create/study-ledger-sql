@@ -5,7 +5,7 @@ A lightweight, zero-dependency full-stack **Study & Assignment Tracker** built w
 ## Features
 
 - **Relational SQLite Database:** Uses two normalized SQL tables (`courses` and `tasks`) with `FOREIGN KEY` constraints (`ON DELETE CASCADE`) and `CHECK` constraints
-- **REST API Server:** Built-in `node:http` server exposing `/api/courses`, `/api/tasks`, `/api/tasks/:id/toggle`, `/api/tasks/:id`, and `/api/stats`
+- **REST API Server:** Built-in `node:http` server exposing `/api/courses`, `/api/courses/:id`, `/api/tasks`, `/api/tasks/:id/toggle`, `/api/tasks/:id`, `/api/stats`, and `/api/stats/courses`
 - **Interactive Frontend:** Add tasks by course, due date, and priority; filter by course or completion status; toggle completion; delete tasks
 - **Live SQL Aggregations:** Real-time Total, Pending, and Completed counts powered by SQL `SUM(CASE WHEN ...)` queries
 - **Unit Tested:** SQL repository tests running against an in-memory SQLite database via `node:test`
