@@ -4,8 +4,10 @@ import {
   addCourse,
   addTask,
   createDatabase,
+  deleteCourse,
   deleteTask,
   getStats,
+  getStatsByCourse,
   listCourses,
   listTasks,
   toggleTask,
@@ -52,5 +54,20 @@ test('addTask, listTasks, toggleTask, deleteTask, and getStats work via SQL', ()
   assert.equal(deleteTask(db, t2.id), true);
   assert.equal(deleteTask(db, 99999), false);
   assert.equal(listTasks(db).length, 1);
+  db.close();
+});
+
+test('getStatsByCourse aggregates per-course counts and deleteCourse cascades', () => {
+  const db = createDatabase(':memory:');
+  const [c1] = listCourses(db);
+  addTask(db, { courseId: c1.id, title: 'SQL Lab 1', priority: 'high' });
+
+  const perCourse = getStatsByCourse(db);
+  const c1Stats = perCourse.find((c) => c.id === c1.id);
+  assert.equal(c1Stats.totalTasks, 1);
+  assert.equal(c1Stats.completedTasks, 0);
+
+  assert.equal(deleteCourse(db, c1.id), true);
+  assert.equal(listTasks(db, { courseId: c1.id }).length, 0);
   db.close();
 });

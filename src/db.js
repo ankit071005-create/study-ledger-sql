@@ -134,3 +134,26 @@ export function getStats(db) {
     .get();
   return { ...row };
 }
+
+export function deleteCourse(db, id) {
+  const res = db.prepare('DELETE FROM courses WHERE id = ?').run(Number(id));
+  return res.changes > 0;
+}
+
+export function getStatsByCourse(db) {
+  return db
+    .prepare(`
+      SELECT
+        c.id,
+        c.code,
+        c.name,
+        COUNT(t.id) AS totalTasks,
+        COALESCE(SUM(CASE WHEN t.completed = 1 THEN 1 ELSE 0 END), 0) AS completedTasks
+      FROM courses c
+      LEFT JOIN tasks t ON t.course_id = c.id
+      GROUP BY c.id, c.code, c.name
+      ORDER BY c.code ASC
+    `)
+    .all()
+    .map((row) => ({ ...row }));
+}
