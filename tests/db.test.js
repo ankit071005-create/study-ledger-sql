@@ -10,6 +10,7 @@ import {
   getStatsByCourse,
   listCourses,
   listTasks,
+  searchTasks,
   toggleTask,
 } from '../src/db.js';
 
@@ -69,5 +70,16 @@ test('getStatsByCourse aggregates per-course counts and deleteCourse cascades', 
 
   assert.equal(deleteCourse(db, c1.id), true);
   assert.equal(listTasks(db, { courseId: c1.id }).length, 0);
+  db.close();
+});
+
+test('searchTasks matches task title or course code case-insensitively', () => {
+  const db = createDatabase(':memory:');
+  const [c1] = listCourses(db);
+  addTask(db, { courseId: c1.id, title: 'Build SQLite API', priority: 'high' });
+  addTask(db, { courseId: c1.id, title: 'Read OS chapter', priority: 'low' });
+
+  assert.equal(searchTasks(db, 'sqlite').length, 1);
+  assert.equal(searchTasks(db, c1.code).length, 2);
   db.close();
 });

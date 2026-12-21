@@ -157,3 +157,28 @@ export function getStatsByCourse(db) {
     .all()
     .map((row) => ({ ...row }));
 }
+
+export function searchTasks(db, query) {
+  const q = `%${String(query ?? '').trim()}%`;
+  return db
+    .prepare(`
+      SELECT
+        t.id,
+        t.course_id AS courseId,
+        c.code AS courseCode,
+        c.name AS courseName,
+        t.title,
+        t.due_date AS dueDate,
+        t.priority,
+        t.completed,
+        t.created_at AS createdAt
+      FROM tasks t
+      INNER JOIN courses c ON c.id = t.course_id
+      WHERE t.title LIKE ? COLLATE NOCASE
+         OR c.code LIKE ? COLLATE NOCASE
+         OR c.name LIKE ? COLLATE NOCASE
+      ORDER BY t.completed ASC, t.id DESC
+    `)
+    .all(q, q, q)
+    .map((row) => ({ ...row }));
+}
