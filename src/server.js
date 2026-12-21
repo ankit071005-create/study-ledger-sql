@@ -12,6 +12,7 @@ import {
   getStatsByCourse,
   listCourses,
   listTasks,
+  searchTasks,
   toggleTask,
 } from './db.js';
 
@@ -67,6 +68,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/tasks' && req.method === 'GET') {
+      const q = url.searchParams.get('q');
+      if (q && q.trim()) {
+        return sendJson(res, 200, searchTasks(db, q));
+      }
       const courseId = url.searchParams.get('courseId');
       const status = url.searchParams.get('status') ?? 'all';
       return sendJson(res, 200, listTasks(db, { courseId, status }));
