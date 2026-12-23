@@ -14,6 +14,7 @@ import {
   listTasks,
   searchTasks,
   toggleTask,
+  updateTaskPriority,
 } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -86,6 +87,13 @@ const server = http.createServer(async (req, res) => {
     const toggleMatch = pathname.match(/^\/api\/tasks\/(\d+)\/toggle$/);
     if (toggleMatch && req.method === 'PATCH') {
       const ok = toggleTask(db, toggleMatch[1]);
+      return ok ? sendJson(res, 200, { updated: true }) : sendJson(res, 404, { error: 'Task not found' });
+    }
+
+    const priorityMatch = pathname.match(/^\/api\/tasks\/(\d+)\/priority$/);
+    if (priorityMatch && req.method === 'PATCH') {
+      const body = await readBody(req);
+      const ok = updateTaskPriority(db, priorityMatch[1], body.priority);
       return ok ? sendJson(res, 200, { updated: true }) : sendJson(res, 404, { error: 'Task not found' });
     }
 
