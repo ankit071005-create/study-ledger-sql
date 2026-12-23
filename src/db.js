@@ -182,3 +182,13 @@ export function searchTasks(db, query) {
     .all(q, q, q)
     .map((row) => ({ ...row }));
 }
+
+export function updateTaskPriority(db, id, priority) {
+  if (!['low', 'medium', 'high'].includes(priority)) {
+    throw new Error('Priority must be low, medium, or high.');
+  }
+  const res = db
+    .prepare('UPDATE tasks SET priority = ? WHERE id = ?')
+    .run(priority, Number(id));
+  return res.changes > 0;
+}

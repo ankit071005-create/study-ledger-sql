@@ -12,6 +12,7 @@ import {
   listTasks,
   searchTasks,
   toggleTask,
+  updateTaskPriority,
 } from '../src/db.js';
 
 test('createDatabase seeds default courses and enforces relational integrity', () => {
@@ -81,5 +82,17 @@ test('searchTasks matches task title or course code case-insensitively', () => {
 
   assert.equal(searchTasks(db, 'sqlite').length, 1);
   assert.equal(searchTasks(db, c1.code).length, 2);
+  db.close();
+});
+
+test('updateTaskPriority updates priority and validates input', () => {
+  const db = createDatabase(':memory:');
+  const [c1] = listCourses(db);
+  const task = addTask(db, { courseId: c1.id, title: 'Review SQL joins', priority: 'low' });
+
+  assert.equal(updateTaskPriority(db, task.id, 'high'), true);
+  assert.equal(listTasks(db)[0].priority, 'high');
+  assert.throws(() => updateTaskPriority(db, task.id, 'urgent'), /Priority must be/);
+  assert.equal(updateTaskPriority(db, 99999, 'medium'), false);
   db.close();
 });
