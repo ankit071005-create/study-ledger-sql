@@ -12,6 +12,7 @@ import {
   listTasks,
   searchTasks,
   toggleTask,
+  updateTaskDueDate,
   updateTaskPriority,
 } from '../src/db.js';
 
@@ -94,5 +95,17 @@ test('updateTaskPriority updates priority and validates input', () => {
   assert.equal(listTasks(db)[0].priority, 'high');
   assert.throws(() => updateTaskPriority(db, task.id, 'urgent'), /Priority must be/);
   assert.equal(updateTaskPriority(db, 99999, 'medium'), false);
+  db.close();
+});
+
+test('updateTaskDueDate updates or clears due date', () => {
+  const db = createDatabase(':memory:');
+  const [c1] = listCourses(db);
+  const task = addTask(db, { courseId: c1.id, title: 'Submit lab' });
+
+  assert.equal(updateTaskDueDate(db, task.id, '2026-12-30'), true);
+  assert.equal(listTasks(db)[0].dueDate, '2026-12-30');
+  assert.equal(updateTaskDueDate(db, task.id, null), true);
+  assert.equal(listTasks(db)[0].dueDate, null);
   db.close();
 });

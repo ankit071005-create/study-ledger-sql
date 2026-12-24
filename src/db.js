@@ -192,3 +192,11 @@ export function updateTaskPriority(db, id, priority) {
     .run(priority, Number(id));
   return res.changes > 0;
 }
+
+export function updateTaskDueDate(db, id, dueDate) {
+  const cleanDate = dueDate ? String(dueDate).trim() : null;
+  const res = db
+    .prepare('UPDATE tasks SET due_date = ? WHERE id = ?')
+    .run(cleanDate, Number(id));
+  return res.changes > 0;
+}
