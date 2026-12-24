@@ -14,6 +14,7 @@ import {
   listTasks,
   searchTasks,
   toggleTask,
+  updateTaskDueDate,
   updateTaskPriority,
 } from './db.js';
 
@@ -94,6 +95,13 @@ const server = http.createServer(async (req, res) => {
     if (priorityMatch && req.method === 'PATCH') {
       const body = await readBody(req);
       const ok = updateTaskPriority(db, priorityMatch[1], body.priority);
+      return ok ? sendJson(res, 200, { updated: true }) : sendJson(res, 404, { error: 'Task not found' });
+    }
+
+    const dueMatch = pathname.match(/^\/api\/tasks\/(\d+)\/due-date$/);
+    if (dueMatch && req.method === 'PATCH') {
+      const body = await readBody(req);
+      const ok = updateTaskDueDate(db, dueMatch[1], body.dueDate);
       return ok ? sendJson(res, 200, { updated: true }) : sendJson(res, 404, { error: 'Task not found' });
     }
 
