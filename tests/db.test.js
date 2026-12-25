@@ -9,6 +9,7 @@ import {
   getStats,
   getStatsByCourse,
   listCourses,
+  listOverdueTasks,
   listTasks,
   searchTasks,
   toggleTask,
@@ -107,5 +108,17 @@ test('updateTaskDueDate updates or clears due date', () => {
   assert.equal(listTasks(db)[0].dueDate, '2026-12-30');
   assert.equal(updateTaskDueDate(db, task.id, null), true);
   assert.equal(listTasks(db)[0].dueDate, null);
+  db.close();
+});
+
+test('listOverdueTasks returns pending tasks with due_date before referenceDate', () => {
+  const db = createDatabase(':memory:');
+  const [c1] = listCourses(db);
+  addTask(db, { courseId: c1.id, title: 'Overdue task', dueDate: '2026-12-20' });
+  addTask(db, { courseId: c1.id, title: 'Future task', dueDate: '2026-12-30' });
+
+  const overdue = listOverdueTasks(db, '2026-12-25');
+  assert.equal(overdue.length, 1);
+  assert.equal(overdue[0].title, 'Overdue task');
   db.close();
 });

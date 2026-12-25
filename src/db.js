@@ -200,3 +200,27 @@ export function updateTaskDueDate(db, id, dueDate) {
     .run(cleanDate, Number(id));
   return res.changes > 0;
 }
+
+export function listOverdueTasks(db, referenceDate) {
+  const ref = String(referenceDate ?? new Date().toISOString().slice(0, 10)).trim();
+  return db
+    .prepare(`
+      SELECT
+        t.id,
+        t.course_id AS courseId,
+        c.code AS courseCode,
+        c.name AS courseName,
+        t.title,
+        t.due_date AS dueDate,
+        t.priority,
+        t.completed
+      FROM tasks t
+      INNER JOIN courses c ON c.id = t.course_id
+      WHERE t.completed = 0
+        AND t.due_date IS NOT NULL
+        AND t.due_date < ?
+      ORDER BY t.due_date ASC
+    `)
+    .all(ref)
+    .map((row) => ({ ...row }));
+}
